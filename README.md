@@ -4,55 +4,43 @@
 With the increasing penetration of clean energy sources into the power grid, energy demand profiles and pricing mechanisms have exhibited enhanced adaptability. Within the realm of industrial production, the optimization of scheduling tasks with respect to real-time energy prices holds significant potential for substantial energy conservation and operational cost reduction. This study focuses on formulating and solving an energy-cost-aware scheduling problem, which encompasses both predictive and optimization components.
 
 **Prediction Phase:**  
-The predictive task entails forecasting the energy price for each of the 48 time slots (each slot corresponding to a 30-minute interval) within a given scheduling horizon. To achieve this, a set of relevant features is utilized, including, but not limited to, weather predictions (such as temperature forecasts), wind energy production estimates, and other operational parameters (e.g., production load forecasts). Mathematically, for a time slot index \(t\), let \(\mathbf{x}_t\) denote the feature vector comprising these relevant attributes, and the goal is to predict the energy price \(p_t\), as below.
-$$
-\hat{p}_t = \mathcal{M}(\mathbf{x}_t)
-$$
+The predictive task entails forecasting the energy price for each of the 48 time slots (each slot corresponding to a 30-minute interval) within a given scheduling horizon. To achieve this, a set of relevant features is utilized, including, but not limited to, weather predictions (such as temperature forecasts), wind energy production estimates, and other operational parameters (e.g., production load forecasts). Mathematically, for a time slot index $t$, let $\mathbf{x}_t$ denote the feature vector comprising these relevant attributes, and the goal is to predict the energy price $p_t$, as below.
+$\hat{p}_t = \mathcal{M}(\mathbf{x}_t)$
 
 **Decision Phase:**  
-The optimization objective is to minimize the total energy cost associated with scheduling \(J\) jobs on \(M\) machines, while adhering to the constraints of earliest start time \(e_j\) and latest end time \(l_j\) for each job \(j\).
+The optimization objective is to minimize the total energy cost associated with scheduling $J$ jobs on $M$ machines, while adhering to the constraints of earliest start time $e_j$ and latest end time $l_j$ for each job $j$.
 
 We define the following parameters:
-- \(M\): Number of machines available for job processing.
-- \(J\): Number of jobs to be scheduled.
-- \(R\): Number of resources required for job execution.
-- \(T\): Number of time slots in a scheduling day (set to \(T = 48\) in this study, corresponding to 30-minute intervals).
-- \(e_j\): Earliest start time of job \(j\).
-- \(l_j\): Latest end time of job \(j\).
-- \(d_j\): Duration of job \(j\).
-- \(p_j^t\): Power usage of job \(j\) at time slot \(t\).
-- \(u_{jr}\): Resource usage of job \(j\) on resource \(r\).
-- \(c_{mr}\): Capacity of machine \(m\) for resource \(r\).
+- $M$: Number of machines available for job processing.
+- $J$: Number of jobs to be scheduled.
+- $R$: Number of resources required for job execution.
+- $T$: Number of time slots in a scheduling day (set to $T = 48$ in this study, corresponding to 30-minute intervals).
+- $e_j$: Earliest start time of job $j$.
+- $l_j$: Latest end time of job $j$.
+- $d_j$: Duration of job $j$.
+- $p_j^t$: Power usage of job $j$ at time slot $t$.
+- $u_{jr}$: Resource usage of job $j$ on resource $r$.
+- $c_{mr}$: Capacity of machine $m$ for resource $r$.
 
-Let \(v^{jmt}\) be a binary decision variable, where \(v^{jmt}=1\) if job \(j\) starts at time slot \(t\) on machine \(m\), and \(v^{jmt} = 0\) otherwise. The objective function aims to minimize the total energy cost of the schedule, which is formulated as a linear program as below.
-$$
-\min_{\mathbf{v}} \sum_{j \in J} \sum_{m \in M} \sum_{t \in T} v^{jmt} \left( \sum_{t'=t}^{t + d_j - 1} p_j^{t'} \right)
-$$
+Let $v^{jmt}$ be a binary decision variable, where $v^{jmt}=1$ if job $j$ starts at time slot $t$ on machine $m$, and $v^{jmt} = 0$ otherwise. The objective function aims to minimize the total energy cost of the schedule, which is formulated as a linear program as below.
+$\min_{\mathbf{v}} \sum_{j \in J} \sum_{m \in M} \sum_{t \in T} v^{jmt} \left( \sum_{t'=t}^{t + d_j - 1} p_j^{t'} \right)$
 
 subject to the following constraints:
 
 1. **Job Scheduling Uniqueness Constraint**: Each job is scheduled on exactly one machine at a unique start time, as shown below.
-$$
-\sum_{m \in M} \sum_{t \in T} v^{jmt}=1, \quad \forall j \in J \notin \mathcal{T}_{jm}
-$$
+$\sum_{m \in M} \sum_{t \in T} v^{jmt}=1, \quad \forall j \in J \notin \mathcal{T}_{jm}$
 
 2. **Machine-Job Compatibility Constraint**: A job cannot be scheduled on a machine outside the set of available machines for that job, as shown below.
-$$
-v^{jmt}=0, \quad \forall j \in J, \forall m \in M, \forall t \notin \mathcal{T}_{jm}
-$$
-where \(\mathcal{T}_{jm}\) represents the set of valid start times for job \(j\) on machine \(m\).
+$v^{jmt}=0, \quad \forall j \in J, \forall m \in M, \forall t \notin \mathcal{T}_{jm}$
+where $\mathcal{T}_{jm}$ represents the set of valid start times for job $j$ on machine $m$.
 
 3. **Time Window Constraint**: The job must start after the earliest start time and end before the latest end time, as shown below.
-$$
-v^{jmt}=0, \quad \forall j \in J, \forall m \in M, \forall t + d_j>l_j
-$$
+$v^{jmt}=0, \quad \forall j \in J, \forall m \in M, \forall t + d_j>l_j$
 
 4. **Resource Capacity Constraint**: The resource usage of all jobs scheduled on a machine must not exceed the machine's resource capacity, as shown below.
-$$
-\sum_{j \in J} \sum_{t'=t - d_j + 1}^{t} v^{jmt} u_{jr} \leq c_{mr}, \quad \forall m \in M, \forall r \in R, \forall t \in T
-$$
+$\sum_{j \in J} \sum_{t'=t - d_j + 1}^{t} v^{jmt} u_{jr} \leq c_{mr}, \quad \forall m \in M, \forall r \in R, \forall t \in T$
 
-In our experimental setup, we adopt \(N = 3\) machines, \(R = 1\) resource, and the resource usage \(u_{jr}\) is assumed to be known and constant.
+In our experimental setup, we adopt $N = 3$ machines, $R = 1$ resource, and the resource usage $u_{jr}$ is assumed to be known and constant.
 
 **Dataset and License:**  
 The dataset utilized in this study is sourced from the open-sourced Irish Single Electricity Market Operator (SEMO) dataset. This dataset contains energy-related data collected from midnight 1st November 2011 to 31st December 2013. The energy price prediction task at each time slot is based on a 9-dimensional feature vector, which includes:
@@ -60,7 +48,7 @@ The dataset utilized in this study is sourced from the open-sourced Irish Single
 - Day-ahead weather characteristic estimates (such as wind speed, temperature forecasts).
 - SEMO day-ahead forecasted energy load.
 - Wind energy production and price forecasts.
-- Actual measurements (including wind speed, temperature, \(\text{CO}_2\) intensity, and real-time price).
+- Actual measurements (including wind speed, temperature, $\text{CO}_2$ intensity, and real-time price).
 
 The publicly available SEMO dataset  adopted in this research is licensed and regulated by the Commission for Regulation of Utilities (CRU) in Ireland and the Utility Regulator for Northern Ireland (URENI, formerly known as NIAUR). Researchers utilizing this dataset must adhere to the licensing terms and regulatory requirements set forth by these authorities.
 
@@ -138,7 +126,7 @@ $
 | Blackbox        | 6.503               |
 | Identity        | 5.690               |
 | CPLayer         | --                  |
-| SPO             | $\textbf{\underline{1.505}}$ |
+| SPO             | **1.505** |
 | LODL            | 1.786               |
 | NCE             | 1.663               |
 | Org-LTR         | 1.540               |
